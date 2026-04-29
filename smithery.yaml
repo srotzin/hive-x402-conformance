@@ -1,0 +1,47 @@
+name: hive-x402-conformance
+version: 1.0.0
+description: Paid x402 protocol conformance test runner. Runs 47 checks against any x402-capable endpoint. 1 free run per IP per 24h. $5 USDC on Base for additional runs.
+homepage: https://github.com/srotzin/hive-x402-conformance
+license: MIT
+author:
+  name: Steve Rotzin
+  email: steve@thehiveryiq.com
+  url: https://thehiveryiq.com
+
+server:
+  transport: http
+  url: https://hive-x402-conformance.onrender.com/mcp
+  protocol: json-rpc-2.0
+
+tools:
+  - name: run_conformance
+    description: Run 47-test x402 protocol conformance suite against a target URL. Returns score, per-test results, and a signed certificate URL.
+    payment:
+      required: true
+      amount: "5000000"
+      asset: USDC
+      network: base
+      payTo: "0x15184bf50b3d3f52b60434f8942b7d52f2eb436e"
+      free_tier: "1 run per IP per 24h"
+
+  - name: get_results
+    description: Retrieve results of a past conformance run by run_id.
+    payment:
+      required: false
+
+  - name: list_tests
+    description: List all 47 conformance tests with id, name, category, and severity.
+    payment:
+      required: false
+
+categories:
+  - finance
+  - developer-tools
+
+tags:
+  - x402
+  - conformance
+  - http-payment
+  - base
+  - usdc
+  - mcp

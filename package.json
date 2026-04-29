@@ -1,0 +1,32 @@
+{
+  "name": "hive-x402-conformance",
+  "version": "1.0.0",
+  "description": "Paid x402 protocol conformance test runner — 47 checks against any x402-capable endpoint",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "undici": "^6.19.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "author": "Steve Rotzin <steve@thehiveryiq.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/srotzin/hive-x402-conformance"
+  },
+  "keywords": [
+    "x402",
+    "http-payment",
+    "conformance",
+    "mcp",
+    "hive",
+    "base",
+    "usdc"
+  ]
+}
