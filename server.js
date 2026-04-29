@@ -225,8 +225,35 @@ app.get('/v1/x402-cert/badge/:runFile', (req, res) => {
   res.send(svg);
 });
 
+// ── BOGO redemption middleware (X-Hive-BOGO-Token) ─────────────────────────
+// Phase 1: calls hive-gamification /v1/bogo/redeem; bypasses 402 on consumed:true.
+// Phase 2 (planned): zero-trust redemption with token-bound HMAC.
+async function bogoRedeemMiddleware(req, res, next) {
+  const token = req.headers['x-hive-bogo-token'];
+  if (!token) return next();
+  try {
+    const r = await fetch('https://hive-gamification.onrender.com/v1/bogo/redeem', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, mechanic_id: 'x402-conformance-run' }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (r.ok) {
+      const j = await r.json();
+      if (j.consumed === true) {
+        req._bogo_redeemed = true;
+        import('fs').then(({ appendFileSync }) => {
+          try { appendFileSync('/tmp/x402_conformance_bogo_redemptions.jsonl', JSON.stringify({ token: token.slice(0, 12), mechanic_id: 'x402-conformance-run', ts: Date.now() }) + '\n'); } catch (_) {}
+        });
+        return next();
+      }
+    }
+  } catch (_) {}
+  return next();
+}
+
 // ── POST /v1/x402-cert/run ────────────────────────────────────────────────────
-app.post('/v1/x402-cert/run', async (req, res) => {
+app.post('/v1/x402-cert/run', bogoRedeemMiddleware, async (req, res) => {
   const { target_url, suite = 'core' } = req.body || {};
 
   if (!target_url) {
@@ -240,7 +267,11 @@ app.post('/v1/x402-cert/run', async (req, res) => {
   const paymentHeader = req.headers['x-payment'];
   let paid = false;
 
-  if (paymentHeader) {
+  // BOGO token was consumed upstream — bypass 402 for this call
+  if (req._bogo_redeemed) {
+    paid = true;
+    logSettlement({ ip: clientIp, target_url, decoded_header: { bogo: true } });
+  } else if (paymentHeader) {
     // Decode and log settlement
     try {
       const decoded = JSON.parse(Buffer.from(paymentHeader, 'base64').toString('utf8'));
